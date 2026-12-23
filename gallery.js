@@ -8,16 +8,23 @@
   const photo = byId('large');
   const toast = byId('toast');
   const surfaceButtons = all('[data-color]');
-  const base = location.href.split('#')[0];
+  const home = location.href.split(/[?#]/)[0];
+  let base = home;
   let group = cards;
   let selected;
   let timer;
 
   function filter() {
-    group = cards.filter(card => !picker.value || card.dataset.label === picker.value);
+    const added = picker.value === 'extra';
+    base = added ? home + '?view=extra' : home;
+    group = cards.filter(card => added ? card.hasAttribute('data-extra') : !picker.value || card.dataset.label === picker.value);
     cards.forEach(card => { card.hidden = !group.includes(card); });
   }
-  picker.addEventListener('change', filter);
+  picker.addEventListener('change', () => {
+    filter();
+    history.replaceState(null, '', base);
+  });
+  if (new URLSearchParams(location.search).get('view') === 'extra') picker.value = 'extra';
   filter();
 
   function apply(color) {
